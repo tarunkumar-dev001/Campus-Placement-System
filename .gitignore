@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local database, uploads, and collected static files
+*.sqlite3
+*.sqlite3-*
+*.db
+**/media/
+**/uploads/
+**/staticfiles/
+backend/resumes/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+frontend/.env.*.local
+
+# Local tooling
+.vscode/
+.idea/
+*.log
+.DS_Store
