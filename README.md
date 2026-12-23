@@ -306,6 +306,8 @@ Create a local administrator with `python manage.py createsuperuser`. Never copy
 
 The backend defaults are intended for local development. Before deployment, set `DJANGO_DEBUG=false`, provide a private `DJANGO_SECRET_KEY`, configure `DJANGO_ALLOWED_HOSTS`, and set `CORS_ALLOWED_ORIGINS` to the frontend origins you trust. Uploaded resumes are served through an authenticated endpoint rather than public media URLs.
 
+The frontend reads `VITE_API_URL` when Vite builds the app. Copy `frontend/.env.example` to `frontend/.env.local` for local work and set it to the API base URL, such as `http://localhost:8000/api/`. `.env.local` is ignored by Git. Variables prefixed with `VITE_` are embedded in browser code and are public; never put passwords, database URLs, or private API keys in them.
+
 ### 3. Frontend Setup
 ```bash
 cd frontend
@@ -383,6 +385,8 @@ The API uses WhiteNoise for static assets, HTTPS/proxy security settings, Postgr
 1. Import the same GitHub repository into Vercel and set the project root to `frontend`.
 2. Add the build environment variable `VITE_API_URL=https://YOUR-RENDER-HOST.onrender.com/api/`.
 3. Deploy. `frontend/vercel.json` sends client-side routes back to the React app.
+
+If hosting the frontend on **Render** instead, `render.yaml` currently defines the API only. Create a separate Render **Static Site** with root directory `frontend`, build command `npm ci && npm run build`, and publish directory `dist`. Add `VITE_API_URL=https://YOUR-RENDER-API.onrender.com/api/` to that Static Site's Environment settings before building. This is a public URL, not a secret. Add the final Static Site URL to the API service's `CORS_ALLOWED_ORIGINS`.
 
 ### 5. Configure the daily reset workflow
 
