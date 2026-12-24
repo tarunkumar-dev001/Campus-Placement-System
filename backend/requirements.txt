@@ -6,7 +6,7 @@ dj-database-url==3.0.1
 django-storages[s3]==1.14.6
 gunicorn==23.0.0
 numpy==2.4.6
-psycopg[binary]==3.2.9
+psycopg[binary]>=3.2.10,<4
 PyMuPDF==1.26.7
 scikit-learn==1.9.1
 whitenoise==6.9.0

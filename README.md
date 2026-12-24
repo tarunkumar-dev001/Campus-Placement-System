@@ -372,7 +372,7 @@ Keep all provider credentials in provider secret settings; never put them in `.e
 
 ### 3. Deploy the API on Render
 
-1. In Render, create a Blueprint from the GitHub repository and review `render.yaml`.
+1. In Render, create or sync a Blueprint from the GitHub repository and review `render.yaml`. The Blueprint defines both the API web service and the React static site; the frontend publishes Vite's `dist` output. The repository pins Render's Python runtime to 3.11.9 in `.python-version` and the API's `PYTHON_VERSION` setting. If using a manually created backend service, set its `PYTHON_VERSION` environment variable to `3.11.9` and redeploy.
 2. Enter the Supabase connection string and S3 bucket, endpoint, region, access key, and secret access key when prompted.
 3. Set `CORS_ALLOWED_ORIGINS` to the exact Vercel URL(s), such as `https://your-project.vercel.app`. Set `CSRF_TRUSTED_ORIGINS` to the HTTPS Render API origin, and ensure `DJANGO_ALLOWED_HOSTS` matches the Render hostname.
 4. Render generates `DJANGO_SECRET_KEY`. Keep `DJANGO_DEBUG=false` and `PUBLIC_DEMO_MODE=true`.
@@ -380,13 +380,13 @@ Keep all provider credentials in provider secret settings; never put them in `.e
 
 The API uses WhiteNoise for static assets, HTTPS/proxy security settings, PostgreSQL, and private S3 storage. Resume downloads still go through the authenticated Django endpoint; the bucket must remain private.
 
-### 4. Deploy the frontend on Vercel
+If deploying the frontend as a separate Render Static Site instead of using the Blueprint, set root directory to `frontend`, build command to `npm ci && npm run build`, and **publish directory to `dist`** (not `build`). Set `VITE_API_URL=https://YOUR-RENDER-API.onrender.com/api/` in that site's environment before its build. `VITE_API_URL` is public browser configuration, not a secret.
+
+### 4. Deploy the frontend on Vercel (alternative)
 
 1. Import the same GitHub repository into Vercel and set the project root to `frontend`.
 2. Add the build environment variable `VITE_API_URL=https://YOUR-RENDER-HOST.onrender.com/api/`.
 3. Deploy. `frontend/vercel.json` sends client-side routes back to the React app.
-
-If hosting the frontend on **Render** instead, `render.yaml` currently defines the API only. Create a separate Render **Static Site** with root directory `frontend`, build command `npm ci && npm run build`, and publish directory `dist`. Add `VITE_API_URL=https://YOUR-RENDER-API.onrender.com/api/` to that Static Site's Environment settings before building. This is a public URL, not a secret. Add the final Static Site URL to the API service's `CORS_ALLOWED_ORIGINS`.
 
 ### 5. Configure the daily reset workflow
 
