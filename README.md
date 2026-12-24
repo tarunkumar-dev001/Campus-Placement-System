@@ -2,6 +2,14 @@
 
 A full-stack web platform that streamlines campus recruitment using **Django REST Framework**, **React.js**, and **TF-IDF + cosine-similarity recommendations**.
 
+## Live Demo
+
+- **Frontend:** [Open the Campus Placement System](https://campus-placement-system-yt2o.onrender.com)
+- **Backend health:** [Check API status](https://campus-placement-system-backend-z7rp.onrender.com/health/)
+- **Backend API base:** `https://campus-placement-system-backend-z7rp.onrender.com/api/`
+
+The public demo uses shared synthetic accounts. See [Public demo logins](#public-demo-logins) before signing in. Do not enter real personal information.
+
 ---
 
 ## Table of Contents
