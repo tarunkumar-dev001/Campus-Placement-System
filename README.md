@@ -363,18 +363,28 @@ Do not use the existing repository as the origin for this clean-history release.
 
 Keep all provider credentials in provider secret settings; never put them in `.env` files committed to GitHub or paste them into chat. The daily reset workflow is in `.github/workflows/reset-public-demo.yml`.
 
-### 2. Create Supabase database and private storage
+### 2. Configure the Supabase database
 
-1. Create a free Supabase project and a **private** Storage bucket (for example, `campus-resumes`). Do not enable public access.
-2. In the Supabase Storage S3 settings, create server-side S3 credentials and copy the S3 endpoint and region. These access keys have broad storage access; store them only in Render and GitHub Actions secrets.
-3. Copy the Supabase PostgreSQL **session pooler** connection string (recommended for hosts that need IPv4). Use it as `DATABASE_URL`; keep the password URL-encoded if required by the URI.
-4. Do not import the local SQLite database. Render runs migrations and seeds only the synthetic public demo accounts and records; startup stops if the configured PostgreSQL database already has any non-demo user accounts.
+1. Create a fresh Supabase project for the public demo.
+2. In Supabase **Connect**, copy the PostgreSQL **session pooler** connection string (recommended for hosts that need IPv4). Use it as `DATABASE_URL`; replace the password placeholder and URL-encode special characters in the password if needed.
+3. Do not import the local SQLite database. Render runs migrations and seeds only the synthetic public demo accounts and records; startup stops if the configured PostgreSQL database already has any non-demo user accounts.
+
+The public demo disables account registration and resume uploads, so it uses local ephemeral media storage and does not need a Supabase Storage bucket or S3 credentials. For a non-demo production deployment, configure a private Supabase Storage bucket and server-side S3 credentials; never enable public bucket access for resumes.
 
 ### 3. Deploy the API on Render
 
 1. In Render, create or sync a Blueprint from the GitHub repository and review `render.yaml`. The Blueprint defines both the API web service and the React static site; the frontend publishes Vite's `dist` output. The repository pins Render's Python runtime to 3.11.9 in `.python-version` and the API's `PYTHON_VERSION` setting. If using a manually created backend service, set its `PYTHON_VERSION` environment variable to `3.11.9` and redeploy.
-2. Enter the Supabase connection string and S3 bucket, endpoint, region, access key, and secret access key when prompted.
-3. Set `CORS_ALLOWED_ORIGINS` to the exact Vercel URL(s), such as `https://your-project.vercel.app`. Set `CSRF_TRUSTED_ORIGINS` to the HTTPS Render API origin, and ensure `DJANGO_ALLOWED_HOSTS` matches the Render hostname.
+2. Enter the Supabase session-pooler connection string as `DATABASE_URL`.
+3. Set `DJANGO_ALLOWED_HOSTS` to the backend hostname only, and set both `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` to the frontend HTTPS origin(s). For the current Render services, these values are:
+
+   | Variable | Value |
+   |---|---|
+   | `DJANGO_ALLOWED_HOSTS` | `campus-placement-system-backend-z7rp.onrender.com` |
+   | `CORS_ALLOWED_ORIGINS` | `https://campus-placement-system-yt2o.onrender.com` |
+   | `CSRF_TRUSTED_ORIGINS` | `https://campus-placement-system-yt2o.onrender.com` |
+   | Frontend `VITE_API_URL` | `https://campus-placement-system-backend-z7rp.onrender.com/api/` |
+
+   `VITE_API_URL` belongs in the Render frontend service environment and requires a frontend rebuild after changes.
 4. Render generates `DJANGO_SECRET_KEY`. Keep `DJANGO_DEBUG=false` and `PUBLIC_DEMO_MODE=true`.
 5. Wait for the service health check at `/health/` and confirm the startup migration and demo seed complete.
 
@@ -396,11 +406,6 @@ In GitHub repository **Settings → Secrets and variables → Actions**, add the
 |---|---|
 | `DATABASE_URL` | The same Supabase PostgreSQL session-pooler URL used by Render |
 | `DJANGO_SECRET_KEY` | A private Django secret; it may be the Render value or a separate generated value |
-| `SUPABASE_S3_BUCKET` | Private resume bucket name |
-| `SUPABASE_S3_ENDPOINT_URL` | S3 endpoint from Supabase |
-| `SUPABASE_S3_REGION` | Region from Supabase S3 settings |
-| `SUPABASE_S3_ACCESS_KEY_ID` | Supabase server-side S3 access key |
-| `SUPABASE_S3_SECRET_ACCESS_KEY` | Matching S3 secret key |
 
 The workflow runs daily and can also be started manually from the GitHub Actions page. It refuses to delete data unless public-demo mode is active, the database is PostgreSQL, the explicit reset confirmation is present, and every user belongs to the known demo account set. Unexpected accounts stop the reset for manual investigation. It then reseeds demo accounts and removes demo resume objects. GitHub Actions usage is subject to your account/repository allowance.
 

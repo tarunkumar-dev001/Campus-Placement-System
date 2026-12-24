@@ -43,6 +43,7 @@ SUPABASE_STORAGE_ENDPOINT = os.environ.get("SUPABASE_S3_ENDPOINT_URL")
 SUPABASE_STORAGE_REGION = os.environ.get("SUPABASE_S3_REGION")
 SUPABASE_STORAGE_ACCESS_KEY = os.environ.get("SUPABASE_S3_ACCESS_KEY_ID")
 SUPABASE_STORAGE_SECRET_KEY = os.environ.get("SUPABASE_S3_SECRET_ACCESS_KEY")
+USE_S3_STORAGE = not DEBUG and not PUBLIC_DEMO_MODE
 
 if not DEBUG:
     required_production_settings = {
@@ -51,12 +52,17 @@ if not DEBUG:
         "CORS_ALLOWED_ORIGINS": cors_origins_setting,
         "CSRF_TRUSTED_ORIGINS": csrf_origins_setting,
         "DATABASE_URL": DATABASE_URL,
-        "SUPABASE_S3_BUCKET": SUPABASE_STORAGE_BUCKET,
-        "SUPABASE_S3_ENDPOINT_URL": SUPABASE_STORAGE_ENDPOINT,
-        "SUPABASE_S3_REGION": SUPABASE_STORAGE_REGION,
-        "SUPABASE_S3_ACCESS_KEY_ID": SUPABASE_STORAGE_ACCESS_KEY,
-        "SUPABASE_S3_SECRET_ACCESS_KEY": SUPABASE_STORAGE_SECRET_KEY,
     }
+    if USE_S3_STORAGE:
+        required_production_settings.update(
+            {
+                "SUPABASE_S3_BUCKET": SUPABASE_STORAGE_BUCKET,
+                "SUPABASE_S3_ENDPOINT_URL": SUPABASE_STORAGE_ENDPOINT,
+                "SUPABASE_S3_REGION": SUPABASE_STORAGE_REGION,
+                "SUPABASE_S3_ACCESS_KEY_ID": SUPABASE_STORAGE_ACCESS_KEY,
+                "SUPABASE_S3_SECRET_ACCESS_KEY": SUPABASE_STORAGE_SECRET_KEY,
+            }
+        )
     missing_settings = [
         name for name, value in required_production_settings.items() if not value
     ]
@@ -183,7 +189,7 @@ STORAGES = {
     "default": {
         "BACKEND": (
             "storages.backends.s3.S3Storage"
-            if not DEBUG
+            if USE_S3_STORAGE
             else "django.core.files.storage.FileSystemStorage"
         ),
     },
@@ -196,7 +202,7 @@ STORAGES = {
     },
 }
 
-if not DEBUG:
+if USE_S3_STORAGE:
     AWS_ACCESS_KEY_ID = SUPABASE_STORAGE_ACCESS_KEY
     AWS_SECRET_ACCESS_KEY = SUPABASE_STORAGE_SECRET_KEY
     AWS_STORAGE_BUCKET_NAME = SUPABASE_STORAGE_BUCKET
